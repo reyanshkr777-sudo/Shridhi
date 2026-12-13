@@ -271,7 +271,7 @@ app.post('/login-page', authLimiter, async (req, res, next) => {
             maxAge: 8 * 60 * 60 * 1000,
             path: '/'
         })
-        res.status(200).json({ message: 'Verification successful', redirectTo: '/client-support.html' })
+        res.status(200).json({ message: 'Verification successful',token, redirectTo: '/client-support.html' })
     } catch (error) {
         next(error)
     }
