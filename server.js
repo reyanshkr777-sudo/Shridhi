@@ -11,6 +11,7 @@ import { rateLimit } from 'express-rate-limit'
 import jwt from 'jsonwebtoken'
 import cookieParser from 'cookie-parser'
 
+
 const app = express()
 const port = Number(process.env.PORT || 3000)
 const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27018'
@@ -69,7 +70,6 @@ const client = new MongoClient(mongoUri, {
 
 let collection
 let employeeRecord
-
 async function start() {
     try {
         await client.connect()
@@ -125,7 +125,8 @@ function verifyPassword(password, storedPassword) {
 }
 
 function requireAuth(req, res, next) {
-    const token = req.cookies?.auth_token
+    const authHeader = req.headers.authorization
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : req.cookies?.auth_token
     if (!token) return res.status(401).json({ errormessage: 'Unauthorized' })
 
     try {
@@ -142,6 +143,7 @@ function requireAuth(req, res, next) {
         return res.status(401).json({ errormessage: 'Session expired' })
     }
 }
+
 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
