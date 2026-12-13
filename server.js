@@ -265,7 +265,7 @@ app.post('/login-page', authLimiter, async (req, res, next) => {
         res.cookie('auth_token', token, {
             httpOnly: true,
             secure: isProduction,
-            sameSite: isProduction ? 'none' : 'lax',
+            sameSite: 'lax',
             maxAge: 8 * 60 * 60 * 1000,
             path: '/'
         })
@@ -288,7 +288,7 @@ app.post('/logout', (req, res) => {
     res.clearCookie('auth_token', {
         httpOnly: true,
         secure: isProduction,
-        sameSite: isProduction ? 'none' : 'lax',
+        sameSite: 'lax',
         path: '/'
 })
 res.status(200).json({ message: 'Logged out' })
