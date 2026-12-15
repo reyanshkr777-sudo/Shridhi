@@ -330,13 +330,13 @@ app.post('/login-page', authLimiter, async (req, res, next) => {
             }
         )
 
-        res.cookie('auth_token', token, {
-            httpOnly: true,
-            secure: isProduction,
-            sameSite: isProduction ? 'none' : 'lax',
-            maxAge: 8 * 60 * 60 * 1000,
-            path: '/'
-        })
+res.cookie('auth_token', token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none',
+    maxAge: 8 * 60 * 60 * 1000,
+    path: '/'
+});
 
         res.status(200).json({
             message: 'Verification successful',
