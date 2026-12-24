@@ -114,6 +114,70 @@ function isNonEmptyString(value, maxLength = 255) {
     return typeof value === 'string' &&
         value.trim().length > 0 &&
         value.length <= maxLength
+}async function verifyCaptcha(req, res, next) {
+    try {
+        const secret = process.env.RECAPTCHA_SECRET_KEY;
+        const token = req.get('X-Captcha-Token');
+
+        if (!secret) {
+            console.error('RECAPTCHA_SECRET_KEY is not configured');
+
+            return res.status(503).json({
+                errormessage: 'CAPTCHA verification is unavailable.'
+            });
+        }
+
+        if (!isNonEmptyString(token, 10000)) {
+            return res.status(400).json({
+                errormessage: 'Please complete the CAPTCHA.'
+            });
+        }
+
+        const response = await fetch(
+            'https://www.google.com/recaptcha/api/siteverify',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type':
+                        'application/x-www-form-urlencoded'
+                },
+                body: new URLSearchParams({
+                    secret,
+                    response: token
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Google verification service unavailable');
+        }
+
+        const result = await response.json();
+
+        const allowedHostnames = [
+            'shridhi-consultancy.netlify.app',
+            'localhost',
+            '127.0.0.1'
+        ];
+
+        if (
+            result.success !== true ||
+            !allowedHostnames.includes(result.hostname)
+        ) {
+            return res.status(403).json({
+                errormessage: 'CAPTCHA verification failed. Please try again.'
+            });
+        }
+
+        next();
+
+    } catch (error) {
+        console.error('CAPTCHA verification error:', error.message);
+
+        return res.status(503).json({
+            errormessage: 'Unable to verify CAPTCHA. Please try again.'
+        });
+    }
 }
 
 function hashPassword(password) {
@@ -246,7 +310,7 @@ async function cleanupUploadedFiles(filesObj) {
     }
 }
 
-app.post('/form/data', authLimiter, formFields, async (req, res, next) => {
+app.post('/form/data', authLimiter,verifyCaptch, formFields, async (req, res, next) => {
     try {
         const { name, phone, service, email, query } = req.body
 
