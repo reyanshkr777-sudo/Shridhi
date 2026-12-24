@@ -310,7 +310,7 @@ async function cleanupUploadedFiles(filesObj) {
     }
 }
 
-app.post('/form/data', authLimiter,verifyCaptch, formFields, async (req, res, next) => {
+app.post('/form/data', authLimiter,verifyCaptcha, formFields, async (req, res, next) => {
     try {
         const { name, phone, service, email, query } = req.body
 
